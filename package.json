@@ -1,0 +1,21 @@
+{
+  "name": "brain-surgery-sim",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Educational browser simulator of microsurgical IC-PC aneurysm clipping (demo only, not medical advice)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

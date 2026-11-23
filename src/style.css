@@ -1,0 +1,97 @@
+/* OR display look: near-black, thin hairline borders, translucent panels,
+   monospace numerals, one green "live" accent and one amber "caution". */
+:root {
+  --bg: #050403;
+  --panel: rgba(10, 12, 13, 0.62);
+  --panel-strong: rgba(10, 12, 13, 0.86);
+  --line: rgba(190, 220, 210, 0.16);
+  --line-strong: rgba(190, 220, 210, 0.32);
+  --text: #dfe6e3;
+  --muted: #8c9a96;
+  --live: #4fe3a6;
+  --amber: #f3b54a;
+  --red: #ff5a54;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
+#app { position: fixed; inset: 0; }
+.viewport { position: absolute; inset: 0; }
+.viewport canvas { display: block; width: 100%; height: 100%; }
+
+/* Round microscope eyepiece field */
+.eyepiece {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 0, transparent 41vmax, rgba(0,0,0,0.55) 47vmax, rgba(0,0,0,0.92) 55vmax);
+}
+
+.ui { position: absolute; inset: 0; pointer-events: none; }
+.ui > * { pointer-events: auto; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.btn {
+  font: 600 14px var(--sans);
+  color: var(--text);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(190,220,210,.5); }
+.btn.primary { background: rgba(79,227,166,0.14); border-color: rgba(79,227,166,0.55); color: #c9ffe8; }
+.btn.primary:hover { background: rgba(79,227,166,0.24); }
+.btn.small { padding: 4px 10px; font-size: 12px; font-weight: 500; }
+
+/* Top bar */
+.topbar {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 12px; font-size: 13px;
+  opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s;
+}
+.in-procedure .topbar { opacity: 1; transform: none; }
+.topbar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); }
+.topbar .case { color: var(--muted); font-size: 12px; }
+.topbar .sep { width: 1px; height: 14px; background: var(--line-strong); }
+.topbar .grow { flex: 1; }
+.topbar .edu { font-size: 11px; color: var(--amber); border: 1px solid rgba(243,181,74,.45); padding: 2px 6px; border-radius: 3px; }
+
+.controls-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  font-size: 11px; color: var(--muted); padding: 5px 10px; white-space: nowrap;
+  opacity: 0; transition: opacity .4s;
+}
+.in-procedure .controls-hint { opacity: .85; }
+
+/* Start screen */
+.start-screen {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(ellipse at center, rgba(5,4,3,0.35), rgba(5,4,3,0.88) 70%);
+  transition: opacity .5s;
+}
+.start-screen.hidden { opacity: 0; pointer-events: none; }
+.start-card { width: min(560px, 92vw); padding: 28px 30px 22px; background: var(--panel-strong); }
+.start-card .eyebrow { font-size: 11px; color: var(--live); margin-bottom: 10px; }
+.start-card h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; line-height: 1.25; }
+.start-card .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.disclaimer {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid rgba(243,181,74,.45); background: rgba(243,181,74,.07);
+  border-radius: 4px; padding: 12px 14px; margin-bottom: 20px;
+}
+.disclaimer p { margin: 0; font-size: 13px; line-height: 1.5; color: #f1dcb4; }
+.disclaimer .badge { font-size: 10px; color: var(--amber); border: 1px solid rgba(243,181,74,.6); border-radius: 3px; padding: 2px 5px; margin-top: 1px; }
+.actions { display: flex; gap: 10px; margin-bottom: 16px; }
+.start-card .hint { margin: 0; font-size: 11px; color: var(--muted); }
