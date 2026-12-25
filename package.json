@@ -7,13 +7,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "playwright test"
   },
   "dependencies": {
     "postprocessing": "^6.39.6",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
