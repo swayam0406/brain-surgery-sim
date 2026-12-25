@@ -10,6 +10,8 @@ import { createToolManager } from './tools/manager';
 import { createToolbar, createToast, TOOL_ORDER } from './ui/toolbar';
 import { audio } from './audio/audio';
 import { state } from './core/state';
+import { createProcedure } from './procedure/procedure';
+import { createProcedurePanels } from './ui/procedurePanel';
 
 /**
  * Boot: build the scene, show the start screen, then run two loops:
@@ -40,8 +42,11 @@ stage.scene.add(pool.mesh);
 const fx = createFx(stage.scene);
 
 createHud(ui);
+const junction = anatomyScene.vessels.vessels.find(vessel => vessel.id === 'M1')!.curve.getPointAt(0);
+const procedure = createProcedure(junction);
+createProcedurePanels(ui, procedure);
 const toast = createToast(ui);
-const tools = createToolManager({ stage, anatomy: anatomyScene, pool, fx, toast });
+const tools = createToolManager({ stage, anatomy: anatomyScene, pool, fx, toast, mayDissect: () => procedure.active >= 3 });
 createToolbar(ui, tools.select);
 
 let running = false;
@@ -96,4 +101,4 @@ function frame(now: number) {
 requestAnimationFrame(frame);
 
 // Expose a handle for debugging in the browser console (and headless tests).
-(window as any).__sim = { sim, state, stage, anatomyScene, pool, tools, get running() { return running; } };
+(window as any).__sim = { sim, state, stage, procedure, anatomyScene, pool, tools, get running() { return running; } };

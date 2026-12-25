@@ -2,9 +2,11 @@
  * Tiny typed event bus. Tools emit events; the stage system, vitals and
  * mentor panel subscribe. Modules never import each other directly for this.
  */
+import type { Vector3 } from 'three';
 import type { ToolId } from './state';
 
 export interface SimEvents {
+  procedureChanged: { active: number };
   heartbeat: { hr: number };
   toolChanged: { tool: ToolId };
   retractionChanged: { value: number };
@@ -14,7 +16,7 @@ export interface SimEvents {
   adhesionReleased: { index: number; total: number };
   domeHandled: { speed: number; rough: boolean };
   /** Something touched with a tool (used later for "identify" goals). */
-  touched: { tool: ToolId; kind: string; id: string };
+  touched: { tool: ToolId; kind: string; id: string; point: Vector3 };
 }
 
 type Handler<T> = (payload: T) => void;

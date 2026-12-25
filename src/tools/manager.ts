@@ -59,6 +59,7 @@ export function createToolManager(opts: {
   pool: Pool;
   fx: Fx;
   toast: Toast;
+  mayDissect: () => boolean;
 }) {
   const { stage, anatomy: A, pool, fx, toast } = opts;
   const dom = stage.renderer.domElement;
@@ -136,7 +137,7 @@ export function createToolManager(opts: {
   }
 
   function down(h: Hit) {
-    bus.emit('touched', { tool: state.tool, kind: h.kind, id: h.id });
+    bus.emit('touched', { tool: state.tool, kind: h.kind, id: h.id, point: h.point.clone() });
     holdTimer = 0;
     lastTip = h.point.clone();
     switch (state.tool) {
@@ -227,7 +228,8 @@ export function createToolManager(opts: {
             const along = p.clone().sub(ray.origin).dot(ray.direction);
             return along < hoverDistance + 3 && ray.distanceSqToPoint(p) < 1.3 * 1.3;
           });
-          if (near && A.freeAdhesion(i)) {
+          if (near && !opts.mayDissect()) warn('fb.dissectionEarly');
+          if (near && opts.mayDissect() && A.freeAdhesion(i)) {
             state.adhesionsFreed.add(i);
             audio.tick(900, 0.3);
             const total = A.adhesions.strands.length;

@@ -127,3 +127,22 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .toast.warn { border-color: rgba(243,181,74,0.6); color: #ffe3b0; }
 .toast.out { opacity: 0; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Procedure navigation and coaching */
+.simulation-panel { display: none; position: absolute; padding: 12px 14px; font-size: 12px; }
+.in-procedure .simulation-panel { display: block; }
+.checklist { top: 66px; left: 12px; width: min(225px, 22vw); }
+.checklist h2, .mentor h3 { font-size: 13px; margin: 0 0 8px; }
+.checklist ol { padding-left: 20px; margin: 0; color: var(--muted); }
+.checklist li { padding: 5px 4px; }
+.checklist li[aria-current] { color: var(--text); background: rgba(79,227,166,.12); border-radius: 4px; }
+.checklist li.done { color: var(--live); }
+.mentor { width: min(265px, 28vw); right: 12px; bottom: 105px; }
+.mentor summary { cursor: pointer; font-weight: 600; }
+.mentor summary span { float: right; color: var(--live); }
+.mentor-body { margin-top: 10px; }
+.mentor ul { padding: 0; list-style: none; margin: 0; }
+.mentor li { margin: 5px 0; line-height: 1.35; }
+.mentor input { margin: 0; accent-color: var(--live); }
+.mentor p { color: var(--amber); margin: 8px 0 0; }
+.controls-hint { bottom: 106px; max-width: min(205px, 20vw); }
