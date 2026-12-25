@@ -2,6 +2,8 @@
 
 # IC-PC Aneurysm Clipping Simulator
 
+[Try the live simulator](https://simulator-vercel-bay.vercel.app/) in a desktop browser. Click **Watch demo** to see the whole procedure.
+
 **Educational demonstration only. This is not clinical training, a medical device, or medical advice.** Anatomy, instrument contact, flow and physiology are simplified. The simulated case uses a 6.6 mm right internal carotid–posterior communicating artery aneurysm.
 
 The first four stages open the sylvian fissure, trace M1 to the ICA, identify the optic nerve and ICA, and release the bands around the aneurysm neck. The final two stages close the neck and confirm simulated flow with fluorescence and Doppler. The mentor panel shows the next action. **Watch demo** plays the same actions with a virtual instrument cursor. Any click or keypress returns control to you.
@@ -23,6 +25,8 @@ npm test
 ```
 
 Tests build the app in test mode, serve it through Vite Preview on an ephemeral port, and run Playwright in installed Chrome with SwiftShader. To use downloaded Playwright Chromium, run `npx playwright install chromium` and set `PLAYWRIGHT_CHROMIUM=1` before `npm test`. Test screenshots are written to `shots/`. The production build omits the test debug handle.
+
+Share the [first-time user guide](docs/quick-start.md) with anyone trying the simulator. The [operating guide](docs/operating-guide.md) covers all six stages.
 
 ## Controls
 
