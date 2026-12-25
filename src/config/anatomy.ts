@@ -40,6 +40,9 @@ export const anatomy = {
     diameter: 6.6,
     /** Neck width in mm (narrower than the dome = clippable). */
     neckWidth: 3.6,
+    clipPlaneOffset: 1.55,
+    bladeDirection: [1, 0, 1] as V3,
+    clipLengths: [3, 4.4, 6, 8],
     /**
      * Projection direction (not normalised): posterolateral (+x, -z) and
      * downward (-y). This is the classic IC-PC aneurysm direction, which points
@@ -230,7 +233,7 @@ export const anatomy = {
   floorRadius: 60,
   dura: { y: 9, inner: 47, outer: 160 },
   csf: { initialDepth: 10, minDepth: 2.5, radius: 60 },
-  camera: { homeOffset: [8, 118, 30] as V3, fov: 32, maxPolarAngle: 0.95 },
+  camera: { homeOffset: [8, 118, 30] as V3, fov: 32, maxPolarAngle: 0.95, endoscopeOffset: [8, 4, -12] as V3 },
 
   /** Where the microscope looks and focuses by default. */
   focus: [-1.5, -16, 0] as V3,

@@ -29,8 +29,6 @@ const ICONS: Record<ToolId, string> = {
   tempclip: '<path d="M10 5v7M14 5v7"/><circle cx="12" cy="14.5" r="2.5"/><path d="M12 17v4"/><path d="M4 9h3M17 9h3" opacity=".7"/>',
 };
 
-const ACTIVE_IN_M2 = new Set<ToolId>(['suction', 'scissors', 'bipolar', 'dissector', 'spatula']);
-
 export function createToolbar(root: HTMLElement, select: (id: ToolId) => void) {
   const wrap = document.createElement('div');
   wrap.className = 'toolbar-wrap';
@@ -44,7 +42,7 @@ export function createToolbar(root: HTMLElement, select: (id: ToolId) => void) {
   function render() {
     bar.innerHTML = TOOL_ORDER.map(
       ({ id, key }) => `
-      <button class="tool ${id === state.tool ? 'active' : ''} ${ACTIVE_IN_M2.has(id) ? '' : 'later'}" data-tool="${id}" title="${t(`tool.${id}` as StringKey)} (${key})">
+      <button class="tool ${id === state.tool ? 'active' : ''}" data-tool="${id}" title="${t(`tool.${id}` as StringKey)} (${key})">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>
         <span class="tname">${t(`tool.${id}` as StringKey)}</span>
         <span class="tkey mono">${key}</span>

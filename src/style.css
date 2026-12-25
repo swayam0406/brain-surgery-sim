@@ -156,3 +156,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .vital-alarm { color: var(--amber); font-size: 11px; padding-top: 6px; }
 .vital-alarm:empty { display: none; }
 .vitals.warning { border-color: var(--amber); }
+
+.clip-settings { position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%); padding: 4px 7px; font-size: 11px; white-space: nowrap; }
+.clip-settings .btn { margin-left: 4px; }
+.icg-legend { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); padding: 7px 12px; color: var(--live); font-size: 12px; }
+.endoscope { position: absolute; left: 12px; top: 320px; margin: 0; padding: 5px; width: min(234px, 22vw); }
+.endoscope canvas { display: block; width: 100% !important; height: auto !important; border-radius: 3px; }
+.endoscope figcaption { color: var(--muted); font-size: 10px; padding: 5px 4px 0; }
+.toasts:has(~ .clip-settings:not([hidden])) { bottom: 158px; }

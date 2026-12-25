@@ -8,6 +8,9 @@ import { buildInstrument, type InstrumentModel } from './models';
 import { state, maxSafeRetraction, type ToolId } from '../core/state';
 import { bus } from '../core/events';
 import { audio } from '../audio/audio';
+import type { Clips } from './clips';
+import type { Inspection } from '../scene/inspection';
+import type { Procedure, Task } from '../procedure/procedure';
 import { t, type StringKey } from '../config/i18n';
 
 /** What the instrument tip is touching. */
@@ -23,8 +26,6 @@ export interface Hit {
 
 /** Tools that act through the transparent arachnoid (it does not block them). */
 const PASS_ARACHNOID = new Set<ToolId>(['spatula', 'icg', 'endoscope']);
-/** Tools whose behaviour arrives in M5: selectable now, they explain themselves on click. */
-const LATER = new Set<ToolId>(['clip', 'icg', 'doppler', 'endoscope']);
 /** Hand the instrument comes from: suction in the left hand, everything else right. */
 const HAND: Partial<Record<ToolId, number>> = { suction: -1 };
 
@@ -59,9 +60,11 @@ export function createToolManager(opts: {
   pool: Pool;
   fx: Fx;
   toast: Toast;
-  mayDissect: () => boolean;
+  clips: Clips;
+  inspection: Inspection;
+  procedure: Procedure;
 }) {
-  const { stage, anatomy: A, pool, fx, toast } = opts;
+  const { stage, anatomy: A, pool, fx, toast, clips, inspection, procedure } = opts;
   const dom = stage.renderer.domElement;
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -142,6 +145,14 @@ export function createToolManager(opts: {
     holdTimer = 0;
     lastTip = h.point.clone();
     switch (state.tool) {
+      case 'doppler': {
+        const flow = clips.flow(h.id);
+        audio.doppler(flow, state.vitals.cardiacPhase);
+        const tasks: Record<string, Task> = { ICA: 'task.dopplerIca', PCom: 'task.dopplerPcom', AChA: 'task.dopplerAcha' };
+        if (tasks[h.id] && flow >= 0.995 && clips.result?.flow.ICA === 1) procedure.mark(tasks[h.id]);
+        toast(t(flow > 0.08 ? 'clip.flow' : 'clip.noFlow'), flow > 0.08 ? 'good' : 'warn');
+        break;
+      }
       case 'scissors': {
         openAnim = 0.25;
         if (h.kind !== 'arachnoid') {
@@ -164,7 +175,7 @@ export function createToolManager(opts: {
         zap(h);
         break;
       case 'tempclip':
-        state.temporary = !state.temporary;
+        clips.toggleTemporary(h.point);
         audio.tick();
         break;
       case 'suction':
@@ -205,6 +216,11 @@ export function createToolManager(opts: {
   function hold(h: Hit | null, dt: number) {
     holdTimer += dt;
     switch (state.tool) {
+      case 'doppler': {
+        const contact = h && isTarget('doppler', h);
+        audio.doppler(contact ? clips.flow(h.id) : 0, state.vitals.cardiacPhase);
+        break;
+      }
       case 'suction': {
         // The tip draws fluid from around it: anywhere deep in the cistern works.
         const atFluid = h && !h.blocked && h.kind !== 'lobe' && (h.kind === 'pool' || h.point.y <= pool.mesh.position.y + 6);
@@ -237,8 +253,8 @@ export function createToolManager(opts: {
             const along = p.clone().sub(ray.origin).dot(ray.direction);
             return along < hoverDistance + 3 && ray.distanceSqToPoint(p) < 1.3 * 1.3;
           });
-          if (near && !opts.mayDissect()) warn('fb.dissectionEarly');
-          if (near && opts.mayDissect() && A.freeAdhesion(i)) {
+          if (near && procedure.active < 3) warn('fb.dissectionEarly');
+          if (near && procedure.active >= 3 && A.freeAdhesion(i)) {
             state.adhesionsFreed.add(i);
             audio.tick(900, 0.3);
             const total = A.adhesions.strands.length;
@@ -288,6 +304,7 @@ export function createToolManager(opts: {
     stage.controls.enabled = true;
     audio.loop('suction', false);
     audio.loop('bipolar', false);
+    audio.doppler(0, 0);
     models.get('bipolar')?.setActive?.(false);
     spatulaGrab = null;
     lastTip = null;
@@ -304,14 +321,36 @@ export function createToolManager(opts: {
     pointer.lastY = pointer.y;
     const h = pick();
     hover = h;
-    if (!h) return false;
-    if (LATER.has(state.tool)) {
-      toast(t('fb.m5', { tool: t(`tool.${state.tool}` as StringKey) }), 'info');
-      return false;
+    if (state.tool === 'icg') {
+      if (inspection.toggleIcg() && clips.result && !state.temporary) procedure.mark('task.icg');
+      return true;
     }
+    if (state.tool === 'endoscope') {
+      inspection.toggleScope();
+      return true;
+    }
+    if (!h) return false;
     if (h.blocked) {
       warn('fb.blockedArachnoid');
       return false; // fall through to orbit
+    }
+    if (state.tool === 'clip' && h.kind !== 'lobe' && h.kind !== 'dura') {
+      if (procedure.active < 4) {
+        warn('clip.early');
+        return false;
+      }
+      const result = clips.apply(raycaster.ray);
+      if (result) {
+        procedure.clipChanged(result.closure === 100);
+        bus.emit('clipChanged', {});
+        const compromised = Object.values(result.flow).some(flow => flow < 1);
+        if (compromised) state.roughEvents++;
+        toast(t(result.closure !== 100 ? 'clip.residual' : compromised ? 'clip.flowWarning' : 'clip.applied'),
+          result.closure !== 100 || compromised ? 'warn' : 'good');
+        audio.tick();
+        return true;
+      }
+      return false;
     }
     if (!isTarget(state.tool, h)) return false;
     active = true;
@@ -356,7 +395,10 @@ export function createToolManager(opts: {
       if (e.button !== 0) return;
       audio.unlock();
       setPointer(e);
-      if (press()) dom.setPointerCapture(e.pointerId);
+      if (press()) {
+        if (active) dom.setPointerCapture(e.pointerId);
+        else e.stopImmediatePropagation();
+      }
     },
     { capture: true },
   );
@@ -410,6 +452,7 @@ export function createToolManager(opts: {
     if (active) hold(hover, dt);
 
     // Instrument cursor
+    clips.show(hover && !hover.blocked ? raycaster.ray : null, state.tool === 'clip' && procedure.active >= 4);
     const m = model(state.tool);
     for (const [tid, mm] of models) if (tid !== state.tool) mm.group.visible = false;
     if (hover) poseInstrument(m, hover, dt);

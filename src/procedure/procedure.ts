@@ -46,8 +46,18 @@ export function createProcedure(junction: Vector3) {
   bus.on('adhesionReleased', ({ total }) => {
     if (state.adhesionsFreed.size === total) mark('task.bands');
   });
+  function clipChanged(closed: boolean) {
+    if (active < 4 || active >= STEPS.length) return;
+    for (const task of STEPS[5].tasks) checked.delete(task);
+    checked.delete('task.clip');
+    active = 4;
+    if (closed) mark('task.clip');
+    else bus.emit('procedureChanged', { active });
+  }
+
   return {
     mark,
+    clipChanged,
     checked,
     get active() { return active; },
     get percent() {

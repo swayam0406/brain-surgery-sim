@@ -6,6 +6,7 @@ import type { Mesh, Vector3 } from 'three';
 import type { ToolId } from './state';
 
 export interface SimEvents {
+  clipChanged: Record<string, never>;
   procedureChanged: { active: number };
   alarm: Record<string, never>;
   injury: { object: Mesh; point: Vector3; normal: Vector3; pierce: boolean };

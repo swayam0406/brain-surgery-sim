@@ -13,6 +13,9 @@ import { state } from './core/state';
 import { createProcedure } from './procedure/procedure';
 import { createBleeding } from './physics/bleeding';
 import { createPhysiology } from './physics/physiology';
+import { createClips } from './tools/clips';
+import { createInspection } from './scene/inspection';
+import { createClipPanel } from './ui/clipPanel';
 import { createVitals } from './ui/vitals';
 import { createProcedurePanels } from './ui/procedurePanel';
 
@@ -54,8 +57,20 @@ const junction = anatomyScene.vessels.vessels.find(vessel => vessel.id === 'M1')
 const procedure = createProcedure(junction);
 createProcedurePanels(ui, procedure);
 const toast = createToast(ui);
-const tools = createToolManager({ stage, anatomy: anatomyScene, pool, fx, toast, mayDissect: () => procedure.active >= 3 });
+const clips = createClips(stage.scene, anatomyScene);
+const inspection = createInspection(ui, stage, anatomyScene, clips);
+const tools = createToolManager({ stage, anatomy: anatomyScene, pool, fx, toast, clips, inspection, procedure });
 createToolbar(ui, tools.select);
+function adjustClip(key: string) {
+  if (state.tool !== 'clip') return false;
+  if (key === 'x' && clips.result) {
+    clips.remove();
+    procedure.clipChanged(false);
+  } else if (!clips.adjust(key)) return false;
+  bus.emit('clipChanged', {});
+  return true;
+}
+createClipPanel(ui, clips, adjustClip);
 
 let running = false;
 createStartScreen(ui, () => {
@@ -75,6 +90,7 @@ function simStep(dt: number) {
 // ---- Keyboard ----
 window.addEventListener('keydown', (e) => {
   if (!running || e.repeat) return;
+  if (adjustClip(e.key.toLowerCase())) return;
   if (e.key === 'r' || e.key === 'R') stage.resetView();
   if (e.key === 'f' || e.key === 'F') stage.refocus();
   const tool = TOOL_ORDER.find((x) => x.key === e.key);
@@ -97,6 +113,7 @@ function frame(now: number) {
   if (running) {
     tools.update(dt);
     vitals.render();
+    inspection.update(dt, sim.time);
   }
   fx.update(dt);
   stage.render(dt);
@@ -105,7 +122,7 @@ function frame(now: number) {
 requestAnimationFrame(frame);
 
 // Expose a handle for debugging in the browser console (and headless tests).
-const debug = { sim, bleeding, step: (frames: number) => {
+const debug = { sim, bleeding, clips, inspection, audio, adjustClip, step: (frames: number) => {
   for (let i = 0; i < frames; i++) simStep(SIM_DT);
 }, state, stage, procedure, anatomyScene, pool, tools, get running() { return running; } };
 if (import.meta.env.DEV || import.meta.env.MODE === 'test') Object.assign(window, { __sim: debug });

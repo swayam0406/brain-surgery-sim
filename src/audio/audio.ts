@@ -5,6 +5,34 @@
 class SimAudio {
   ctx: AudioContext | null = null;
   private master!: GainNode;
+  private dopplerTone: { oscillator: OscillatorNode; gain: GainNode } | null = null;
+  get dopplerActive() { return !!this.dopplerTone; }
+
+  doppler(flow: number, phase: number) {
+    if (!this.ctx) return;
+    if (flow <= 0.08) {
+      if (this.dopplerTone) {
+        this.dopplerTone.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.01);
+        this.dopplerTone.oscillator.stop(this.ctx.currentTime + 0.05);
+        this.dopplerTone = null;
+      }
+      return;
+    }
+    if (!this.dopplerTone) {
+      const oscillator = this.ctx.createOscillator();
+      oscillator.type = 'triangle';
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      oscillator.connect(gain).connect(this.master);
+      oscillator.start();
+      this.dopplerTone = { oscillator, gain };
+    }
+    const pulse = Math.exp(-30 * (phase - 0.18) ** 2);
+    const time = this.ctx.currentTime;
+    this.dopplerTone.oscillator.frequency.setTargetAtTime(235 + 420 * pulse * flow, time, 0.03);
+    this.dopplerTone.gain.gain.setTargetAtTime((0.045 + 0.15 * pulse) * flow, time, 0.03);
+  }
+
   private noise!: AudioBuffer;
   private loops = new Map<string, { gain: GainNode; stop: () => void }>();
 
