@@ -2,17 +2,19 @@
  * Tiny typed event bus. Tools emit events; the stage system, vitals and
  * mentor panel subscribe. Modules never import each other directly for this.
  */
-import type { Vector3 } from 'three';
+import type { Mesh, Vector3 } from 'three';
 import type { ToolId } from './state';
 
 export interface SimEvents {
   procedureChanged: { active: number };
+  alarm: Record<string, never>;
+  injury: { object: Mesh; point: Vector3; normal: Vector3; pierce: boolean };
   heartbeat: { hr: number };
   toolChanged: { tool: ToolId };
   retractionChanged: { value: number };
   arachnoidCut: { index: number; total: number };
   csfDrained: { level: number; slack: number };
-  coagulate: { kind: string; id: string };
+  coagulate: { kind: string; id: string; point: Vector3 };
   adhesionReleased: { index: number; total: number };
   domeHandled: { speed: number; rough: boolean };
   /** Something touched with a tool (used later for "identify" goals). */

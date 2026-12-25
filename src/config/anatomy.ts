@@ -182,6 +182,14 @@ export const anatomy = {
     maxRetraction: 9,
     /** Retraction at the start (0 = closed fissure, 1 = fully open). */
     initialRetraction: 0.4,
+    // Pial vessels follow the upper surface of each lobe, in local x/z coordinates.
+    pial: [
+      [[-16, 7], [-10, 3], [-4, 1], [1, -3], [7, -4], [13, -7]],
+      [[-12, -5], [-6, -7], [1, -6], [5, -2], [13, 1], [18, 7]],
+    ],
+    pialRadius: 0.30,
+    pialLift: 0.10,
+    spatulaPositions: [10, 14],
   },
 
   /** Arachnoid membranes bridging the fissure. Cut them with the scissors. */
@@ -219,6 +227,8 @@ export const anatomy = {
 
   /** Skull base floor seen deep in the field. */
   floorY: -27,
+  floorRadius: 60,
+  dura: { y: 9, inner: 47, outer: 160 },
   csf: { initialDepth: 10, minDepth: 2.5, radius: 60 },
   camera: { homeOffset: [8, 118, 30] as V3, fov: 32, maxPolarAngle: 0.95 },
 

@@ -57,18 +57,22 @@ export function createPool() {
   mesh.renderOrder = 3;
   mesh.userData = { kind: 'pool', id: 'pool' };
 
+  const bloodColor = new THREE.Color(0x71070b);
   let shownLevel = state.csfLevel;
   let announcedSlack = false;
 
   /** Suction at the surface for dt seconds. Returns mm actually removed. */
   function aspirate(dt: number): number {
     // CSF stays trapped in the cisterns until enough arachnoid is opened.
+    const removedBlood = Math.min(state.bloodDepth, dt * 4.5);
+    state.bloodDepth -= removedBlood;
+    dt -= removedBlood / 4.5;
     const open = state.arachnoidCut.size;
     const rate = open >= 2 ? 3.2 : 0;
     const before = state.csfLevel;
     state.csfLevel = Math.max(state.csfMin, state.csfLevel - rate * dt);
     updateSlack();
-    return before - state.csfLevel;
+    return before - state.csfLevel + removedBlood;
   }
 
   function updateSlack() {
@@ -83,12 +87,14 @@ export function createPool() {
     const before = state.csfLevel;
     state.csfLevel = Math.min(state.csfInitial, state.csfLevel + 0.012 * dt);
     if (state.csfLevel !== before) updateSlack();
-    shownLevel += (state.csfLevel - shownLevel) * Math.min(1, dt * 4);
+    shownLevel += (state.csfLevel + state.bloodDepth - shownLevel) * Math.min(1, dt * 4);
     mesh.position.y = anatomy.floorY + shownLevel;
     const nm = material.normalMap!;
     nm.offset.set(time * 0.01, time * 0.007);
     // Thin films look less glassy than deep pools.
-    material.opacity = 0.05 + 0.006 * shownLevel;
+    const blood = Math.min(1, state.bloodDepth / 5);
+    material.color.set(0xd6e2e0).lerp(bloodColor, blood);
+    material.opacity = Math.min(0.94, 0.05 + 0.006 * shownLevel + blood * 0.76);
   }
 
   return { mesh, material, aspirate, update, get announcedSlack() { return announcedSlack; } };

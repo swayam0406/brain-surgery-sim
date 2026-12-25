@@ -3,6 +3,20 @@
 export type Lang = 'en' | 'ja';
 
 const en = {
+  "vital.title": "Vitals",
+  "vital.ecg": "Sweeping ECG",
+  "vital.hr": "Heart rate",
+  "vital.bp": "Arterial BP",
+  "vital.map": "Mean pressure",
+  "vital.spo2": "SpO₂",
+  "vital.time": "Elapsed",
+  "vital.occlusion": "ICA occlusion",
+  "vital.ebl": "Blood loss",
+  "vital.mep": "MEP",
+  "alert.pressure": "Low arterial pressure",
+  "alert.mep": "MEP decreased",
+  "alert.occlusion": "Prolonged temporary occlusion",
+  "alert.rupture": "Arterial bleeding in the field",
   "ui.checklist": "Procedure",
   "ui.mentor": "Mentor",
   "ui.complete": "Procedure complete",
@@ -78,6 +92,20 @@ const en = {
 type Strings = Record<keyof typeof en, string>;
 
 const ja: Strings = {
+  "vital.title": "バイタル",
+  "vital.ecg": "心電図波形",
+  "vital.hr": "心拍数",
+  "vital.bp": "動脈血圧",
+  "vital.map": "平均動脈圧",
+  "vital.spo2": "SpO₂",
+  "vital.time": "経過時間",
+  "vital.occlusion": "内頸動脈遮断",
+  "vital.ebl": "推定出血量",
+  "vital.mep": "運動誘発電位",
+  "alert.pressure": "動脈血圧低下",
+  "alert.mep": "運動誘発電位低下",
+  "alert.occlusion": "一時遮断が長時間経過",
+  "alert.rupture": "術野内に動脈性出血",
   "ui.checklist": "手順",
   "ui.mentor": "ガイド",
   "ui.complete": "手順完了",

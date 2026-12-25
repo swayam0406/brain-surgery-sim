@@ -24,7 +24,7 @@ export interface Hit {
 /** Tools that act through the transparent arachnoid (it does not block them). */
 const PASS_ARACHNOID = new Set<ToolId>(['spatula', 'icg', 'endoscope']);
 /** Tools whose behaviour arrives in M5: selectable now, they explain themselves on click. */
-const LATER = new Set<ToolId>(['clip', 'icg', 'doppler', 'endoscope', 'tempclip']);
+const LATER = new Set<ToolId>(['clip', 'icg', 'doppler', 'endoscope']);
 /** Hand the instrument comes from: suction in the left hand, everything else right. */
 const HAND: Partial<Record<ToolId, number>> = { suction: -1 };
 
@@ -35,9 +35,9 @@ function isTarget(tool: ToolId, h: Hit): boolean {
   if (h.blocked) return false;
   switch (tool) {
     case 'suction': return true;
-    case 'scissors': return h.kind === 'arachnoid';
-    case 'bipolar': return ['lobe', 'vessel', 'aneurysm', 'nerve', 'floor', 'dura', 'adhesion'].includes(h.kind);
-    case 'dissector': return ['adhesion', 'aneurysm', 'vessel', 'nerve', 'floor', 'lobe'].includes(h.kind);
+    case 'scissors': return ['arachnoid', 'aneurysm'].includes(h.kind) || h.id === 'AChA' || h.kind === 'pial';
+    case 'bipolar': return ['lobe', 'vessel', 'aneurysm', 'nerve', 'floor', 'dura', 'adhesion', 'pial'].includes(h.kind);
+    case 'dissector': return ['adhesion', 'aneurysm', 'vessel', 'nerve', 'floor', 'lobe', 'pial'].includes(h.kind);
     case 'spatula': return h.kind === 'lobe' || h.kind === 'spatula';
     case 'clip': return h.kind === 'aneurysm';
     case 'doppler': return h.kind === 'vessel' || h.kind === 'aneurysm';
@@ -103,6 +103,7 @@ export function createToolManager(opts: {
       const obj = h.object as THREE.Mesh;
       const ud = obj.userData ?? {};
       if (!ud.kind || !obj.isMesh || !visibleInTree(obj)) continue;
+      if (ud.kind === 'pial' && !['scissors', 'dissector', 'bipolar'].includes(state.tool)) continue;
       if (ud.kind === 'pool' && state.tool !== 'suction') continue;
       if (ud.kind === 'adhesion' && ud.freed) continue;
       const normal = h.face ? h.face.normal.clone().transformDirection(obj.matrixWorld) : new THREE.Vector3(0, 1, 0);
@@ -143,6 +144,10 @@ export function createToolManager(opts: {
     switch (state.tool) {
       case 'scissors': {
         openAnim = 0.25;
+        if (h.kind !== 'arachnoid') {
+          bus.emit('injury', { ...h, pierce: h.kind === 'aneurysm' });
+          break;
+        }
         const idx = h.object.userData.index as number;
         if (A.cutArachnoid(idx)) {
           state.arachnoidCut.add(idx);
@@ -157,6 +162,10 @@ export function createToolManager(opts: {
         audio.loop('bipolar', true);
         model('bipolar').setActive?.(true);
         zap(h);
+        break;
+      case 'tempclip':
+        state.temporary = !state.temporary;
+        audio.tick();
         break;
       case 'suction':
         audio.loop('suction', true);
@@ -182,7 +191,7 @@ export function createToolManager(opts: {
       lastMark = h.point.clone();
     }
     state.coagulations++;
-    bus.emit('coagulate', { kind: h.kind, id: h.id });
+    bus.emit('coagulate', { kind: h.kind, id: h.id, point: h.point.clone() });
     if (h.kind === 'aneurysm') {
       state.ruptureRisk = Math.min(1, state.ruptureRisk + 0.06);
       state.roughEvents++;
@@ -238,11 +247,13 @@ export function createToolManager(opts: {
             if (state.adhesionsFreed.size === total) toast(t('fb.allAdhesions'), 'good', 3500);
           }
         });
+        if ((h.kind === 'pial' || h.id === 'AChA') && speed > 33) bus.emit('injury', { ...h, pierce: false });
         // Rough handling of the dome raises a hidden rupture risk.
         if (h.kind === 'aneurysm') {
           const limit = 28; // mm/s: faster than this on the dome is rough
           const rough = speed > limit;
           if (rough) {
+            state.roughEvents++;
             const factor = h.id === 'bleb' ? 2 : 1;
             state.ruptureRisk = Math.min(1, state.ruptureRisk + (speed - limit) * 0.0035 * dt * factor);
             warn('fb.roughDome');
@@ -256,7 +267,11 @@ export function createToolManager(opts: {
         const along = pointer.dx * spatulaGrab.away.x + pointer.dy * spatulaGrab.away.y;
         const want = state.retraction + along / 420;
         const cap = maxSafeRetraction();
-        if (want > cap + 0.002 && along > 0) warn('fb.brainTight');
+        if (want > cap + 0.002 && along > 0) {
+          warn('fb.brainTight');
+          if (state.retractionStress === 0) state.roughEvents++;
+          state.retractionStress = Math.min(2, state.retractionStress + along / 150);
+        }
         const next = THREE.MathUtils.clamp(want, 0.15, Math.max(cap, state.retraction));
         if (next !== state.retraction) {
           state.retraction = next;

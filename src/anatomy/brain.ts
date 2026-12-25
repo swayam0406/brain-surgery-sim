@@ -55,18 +55,33 @@ export function buildBrain(anatomy: Anatomy, mats: Materials) {
   temporal.userData = { kind: 'lobe', id: 'temporal' };
   temporal.receiveShadow = temporal.castShadow = true;
 
+  const pialMaterial = new THREE.MeshStandardMaterial({ color: 0x9b4c48, roughness: 0.48 });
+  for (const [index, lobe] of [frontal, temporal].entries()) {
+    // Solve surface height against the same displaced geometry seen in the microscope.
+    const ray = new THREE.Raycaster();
+    const path = L.pial[index].map(([x, z]) => {
+      ray.set(new THREE.Vector3(x, L.frontal.radii[1] * 3, z), new THREE.Vector3(0, -1, 0));
+      const point = ray.intersectObject(lobe)[0]?.point ?? new THREE.Vector3(x, 0, z);
+      point.y += L.pialLift;
+      return point;
+    });
+    const vessel = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 32, L.pialRadius, 8),
+      pialMaterial);
+    vessel.userData = { kind: 'pial', id: String(index) };
+    lobe.add(vessel);
+  }
   group.add(frontal, temporal);
 
   // Dura reflected around the craniotomy: frames the field like a real window.
-  const dura = new THREE.Mesh(new THREE.RingGeometry(47, 160, 96, 4), mats.dura);
+  const dura = new THREE.Mesh(new THREE.RingGeometry(anatomy.dura.inner, anatomy.dura.outer, 96, 4), mats.dura);
   dura.rotation.x = -Math.PI / 2;
-  dura.position.y = 9;
+  dura.position.y = anatomy.dura.y;
   dura.receiveShadow = true;
   dura.userData = { kind: 'dura' };
   group.add(dura);
 
   // Skull base / deep cisterns: the dark floor that gives the field depth.
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), mats.floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(anatomy.floorRadius, 64), mats.floor);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = anatomy.floorY;
   floor.receiveShadow = true;
@@ -76,8 +91,8 @@ export function buildBrain(anatomy: Anatomy, mats: Materials) {
   // Brain spatulas: malleable ribbon retractors bent over each lobe. Each one
   // hugs the lobe's medial wall (inside the fissure) and curves up and away,
   // so it is parented to its lobe and moves with it during retraction.
-  const spatulaFrontal = spatulaRibbon(L.frontal.radii, 10, -1, mats.metal, 'frontal');
-  const spatulaTemporal = spatulaRibbon(L.temporal.radii, 14, 1, mats.metal, 'temporal');
+  const spatulaFrontal = spatulaRibbon(L.frontal.radii, L.spatulaPositions[0], -1, mats.metal, 'frontal');
+  const spatulaTemporal = spatulaRibbon(L.temporal.radii, L.spatulaPositions[1], 1, mats.metal, 'temporal');
   frontal.add(spatulaFrontal);
   temporal.add(spatulaTemporal);
 

@@ -18,6 +18,15 @@ export type ToolId =
  * summarise a run from one place.
  */
 export const state = {
+  vitals: { time: 0, hr: 72, sys: 120, dia: 75, map: 90, spo2: 99, mep: 100,
+    lowestMep: 100, ebl: 0, occlusion: 0, totalOcclusion: 0, cardiacPhase: 0,
+    alarm: null as null | 'alert.pressure' | 'alert.mep' | 'alert.occlusion' | 'alert.rupture' },
+  temporary: false,
+  neckClosed: false,
+  ruptured: false,
+  activeRupture: false,
+  bloodDepth: 0,
+  retractionStress: 0,
   tool: 'suction' as ToolId,
 
   /** Fissure opening, 0..1 (spatulas). */

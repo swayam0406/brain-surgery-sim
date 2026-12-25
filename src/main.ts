@@ -11,6 +11,9 @@ import { createToolbar, createToast, TOOL_ORDER } from './ui/toolbar';
 import { audio } from './audio/audio';
 import { state } from './core/state';
 import { createProcedure } from './procedure/procedure';
+import { createBleeding } from './physics/bleeding';
+import { createPhysiology } from './physics/physiology';
+import { createVitals } from './ui/vitals';
 import { createProcedurePanels } from './ui/procedurePanel';
 
 /**
@@ -40,6 +43,11 @@ stage.setFocusables([anatomyScene.root]);
 const pool = createPool();
 stage.scene.add(pool.mesh);
 const fx = createFx(stage.scene);
+const bleeding = createBleeding(stage.scene, anatomyScene.aneurysm.sac, fx);
+const physiology = createPhysiology();
+const vitals = createVitals(ui);
+bus.on('heartbeat', () => audio.tick(880, 0.12));
+bus.on('alarm', () => audio.tick(1540, 0.32));
 
 createHud(ui);
 const junction = anatomyScene.vessels.vessels.find(vessel => vessel.id === 'M1')!.curve.getPointAt(0);
@@ -56,19 +64,12 @@ createStartScreen(ui, () => {
   document.body.classList.add('in-procedure');
 });
 
-// ---- Simulation state (grows in later milestones) ----
-const sim = {
-  time: 0,
-  hr: 72,
-  cardiacPhase: 0,
-};
-
+const sim = state.vitals;
 const SIM_DT = 1 / 60;
 function simStep(dt: number) {
-  sim.time += dt;
-  const prev = sim.cardiacPhase;
-  sim.cardiacPhase = (sim.cardiacPhase + (dt * sim.hr) / 60) % 1;
-  if (sim.cardiacPhase < prev) bus.emit('heartbeat', { hr: sim.hr });
+  if (!running) return;
+  bleeding.step(dt);
+  physiology.step(dt);
 }
 
 // ---- Keyboard ----
@@ -93,7 +94,10 @@ function frame(now: number) {
   }
   anatomyScene.update(sim.cardiacPhase, dt);
   pool.update(dt, sim.time);
-  if (running) tools.update(dt);
+  if (running) {
+    tools.update(dt);
+    vitals.render();
+  }
   fx.update(dt);
   stage.render(dt);
   requestAnimationFrame(frame);
@@ -101,4 +105,7 @@ function frame(now: number) {
 requestAnimationFrame(frame);
 
 // Expose a handle for debugging in the browser console (and headless tests).
-(window as any).__sim = { sim, state, stage, procedure, anatomyScene, pool, tools, get running() { return running; } };
+const debug = { sim, bleeding, step: (frames: number) => {
+  for (let i = 0; i < frames; i++) simStep(SIM_DT);
+}, state, stage, procedure, anatomyScene, pool, tools, get running() { return running; } };
+if (import.meta.env.DEV || import.meta.env.MODE === 'test') Object.assign(window, { __sim: debug });

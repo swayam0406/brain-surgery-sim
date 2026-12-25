@@ -37,6 +37,8 @@ export function createFx(scene: THREE.Scene) {
     roughness: 0.6,
   });
 
+  const stainMat = decalMat.clone();
+  stainMat.color.set(0x8a1718);
   const sparks: { s: THREE.Sprite; t: number }[] = [];
 
   function spark(at: THREE.Vector3) {
@@ -49,14 +51,14 @@ export function createFx(scene: THREE.Scene) {
   }
 
   /** Burn mark that sticks to the mesh (survives retraction & moves with lobes). */
-  function coagMark(mesh: THREE.Mesh, point: THREE.Vector3, normal: THREE.Vector3, size = 1.6) {
+  function coagMark(mesh: THREE.Mesh, point: THREE.Vector3, normal: THREE.Vector3, size = 1.6, material = decalMat) {
     const m = new THREE.Matrix4().lookAt(point, point.clone().add(normal), new THREE.Vector3(0, 1, 0));
     const euler = new THREE.Euler().setFromRotationMatrix(m);
     euler.z = Math.random() * Math.PI * 2;
     mesh.updateMatrixWorld();
     const geom = new DecalGeometry(mesh, point, euler, new THREE.Vector3(size, size, size * 1.5));
     geom.applyMatrix4(mesh.matrixWorld.clone().invert());
-    const decal = new THREE.Mesh(geom, decalMat);
+    const decal = new THREE.Mesh(geom, material);
     decal.renderOrder = 1;
     mesh.add(decal);
   }
@@ -75,7 +77,8 @@ export function createFx(scene: THREE.Scene) {
     }
   }
 
-  return { spark, coagMark, update };
+  return { spark, coagMark, update, stain: (mesh: THREE.Mesh, point: THREE.Vector3, normal: THREE.Vector3) =>
+    coagMark(mesh, point, normal, 2.8, stainMat) };
 }
 
 export type Fx = ReturnType<typeof createFx>;
