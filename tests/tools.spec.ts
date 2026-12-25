@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 import { openField } from './openField';
 
 test('tools respond to keys and advance the first four stages in order', async ({ page }) => {
@@ -32,4 +32,3 @@ test('tools respond to keys and advance the first four stages in order', async (
   expect(run.coagulations).toBeGreaterThan(0);
   await page.screenshot({ path: 'shots/m2-tools.png', animations: 'disabled' });
 });
-

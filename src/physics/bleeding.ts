@@ -47,8 +47,12 @@ export function createBleeding(scene: THREE.Scene, dome: THREE.Mesh, fx: Fx) {
   }
 
   bus.on('injury', ({ object, point, normal, pierce }) => {
-    if (pierce) rupture(point);
-    else ooze(object, point, normal);
+    if (!pierce) {
+      ooze(object, point, normal);
+      return;
+    }
+    state.roughEvents++;
+    rupture(point);
   });
   bus.on('coagulate', ({ point }) => {
     const index = wounds.findIndex(wound => wound.object.localToWorld(wound.anchor.clone()).distanceTo(point) < 2.5);
@@ -66,7 +70,8 @@ export function createBleeding(scene: THREE.Scene, dome: THREE.Mesh, fx: Fx) {
 
   function step(dt: number) {
     if (state.neckClosed) state.activeRupture = false;
-    else if (!state.ruptured && state.ruptureRisk >= threshold) rupture();
+    else if (state.ruptured) state.activeRupture = true;
+    else if (state.ruptureRisk >= threshold) rupture();
     const pulse = state.vitals.cardiacPhase < 0.32 ? 1.55 : 0.75;
     const jet = state.activeRupture ? pulse * (state.temporary ? 0.15 : 1) : 0;
     bleedingRate = jet + wounds.reduce((sum, wound) => sum + wound.fraction, 0);

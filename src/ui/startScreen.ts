@@ -1,7 +1,7 @@
-import { t, onLangChange } from '../config/i18n';
+import { t, onLangChange, getLang, setLang } from '../config/i18n';
 
 /** Start screen with the educational disclaimer, shown before anything else. */
-export function createStartScreen(root: HTMLElement, onStart: () => void) {
+export function createStartScreen(root: HTMLElement, onStart: (demo: boolean) => void) {
   const el = document.createElement('div');
   el.className = 'start-screen';
   root.appendChild(el);
@@ -9,22 +9,28 @@ export function createStartScreen(root: HTMLElement, onStart: () => void) {
   function render() {
     el.innerHTML = `
       <div class="start-card panel">
-        <div class="eyebrow mono">MICROSURGERY SIM · v0.1</div>
+        <button type="button" class="btn small start-lang" data-act="lang">${t('lang')}</button>
+        <div class="eyebrow">${t('app.label')}</div>
         <h1>${t('title')}</h1>
         <p class="sub">${t('subtitle')}</p>
         <div class="disclaimer" role="note">
-          <span class="badge mono">EDU</span>
           <p>${t('disclaimer')}</p>
         </div>
         <div class="actions">
           <button class="btn primary" data-act="start">${t('start')}</button>
+          <button class="btn" data-act="demo">${t('demo')}</button>
         </div>
         <p class="hint mono">${t('controls')}</p>
       </div>`;
-    el.querySelector<HTMLButtonElement>('[data-act="start"]')!.onclick = () => {
-      el.classList.add('hidden');
-      onStart();
-    };
+    for (const action of ['start', 'demo']) {
+      el.querySelector<HTMLButtonElement>(`[data-act="${action}"]`)!.onclick = () => {
+        el.classList.add('hidden');
+        el.inert = true;
+        onStart(action === 'demo');
+      };
+    }
+    el.querySelector<HTMLButtonElement>('[data-act="lang"]')!.onclick =
+      () => setLang(getLang() === 'en' ? 'ja' : 'en');
   }
   render();
   onLangChange(render);
@@ -32,6 +38,7 @@ export function createStartScreen(root: HTMLElement, onStart: () => void) {
   return {
     el,
     show() {
+      el.inert = false;
       el.classList.remove('hidden');
     },
   };

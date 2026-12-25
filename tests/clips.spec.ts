@@ -1,5 +1,5 @@
 
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 import { openField } from './openField';
 
 test('clip placement changes fluorescence and Doppler, then all stages can complete', async ({ page }) => {
@@ -80,7 +80,6 @@ test('clip placement changes fluorescence and Doppler, then all stages can compl
     const openDoppler = audio.dopplerActive;
     tools.release();
     touch('PCom');
-    touch('AChA');
     return { bad, removed, badDoppler, filling, good, closed, pipFrames, temporary, openDoppler,
       active: procedure.active };
   });
@@ -93,7 +92,16 @@ test('clip placement changes fluorescence and Doppler, then all stages can compl
   expect(exam.pipFrames).toBeGreaterThan(0);
   expect(exam.temporary).toBe(true);
   expect(exam.openDoppler).toBe(true);
-  expect(exam.active).toBe(6);
+  expect(exam.active).toBe(5);
   await page.screenshot({ path: 'shots/m5-inspection.png', animations: 'disabled' });
+  const final = await page.evaluate(() => {
+    const { tools, procedure, anatomyScene: A } = (window as any).__sim;
+    const artery = A.vessels.vessels.find((v: any) => v.id === 'AChA');
+    const target = tools.locate(artery.curve.getSpacedPoints(65), (hit: any) => hit.id === 'AChA');
+    tools.move(target.x, target.y);
+    tools.press();
+    tools.release();
+    return procedure.active;
+  });
+  expect(final).toBe(6);
 });
-

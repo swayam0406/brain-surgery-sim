@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { preview } from 'vite';
 
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
+const server = await preview({ build: { outDir: 'shots/preview' }, preview: { host: '127.0.0.1', port: 0 } });
 try {
   const address = server.httpServer.address();
   const runner = spawn(process.execPath, ['node_modules/playwright/cli.js', 'test', ...process.argv.slice(2)], {

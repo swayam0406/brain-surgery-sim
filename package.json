@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests/run.mjs",
-    "pretest": "npm run build -- --mode test"
+    "pretest": "npm run build -- --mode test --outDir shots/preview"
   },
   "dependencies": {
     "postprocessing": "^6.39.6",

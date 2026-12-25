@@ -122,9 +122,13 @@ export function createStage(container: HTMLElement) {
   }
 
   function resetView() {
+    controls.enableDamping = false;
+    controls.update();
     controls.target.copy(focus);
     camera.position.copy(focus).add(homeOffset);
     controls.update();
+    controls.enableDamping = true;
+    refocus();
   }
 
   function resize() {

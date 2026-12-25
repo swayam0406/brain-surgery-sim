@@ -104,7 +104,7 @@ export function buildAneurysm(anatomy: Anatomy, mats: Materials) {
   const cfg = anatomy.aneurysm;
   const R = cfg.diameter / 2;
   const rn = Math.min(cfg.neckWidth / 2, R * 0.95);
-  const neckLen = 0.9;
+  const neckLen = cfg.neckLength;
   // Height of the sphere centre so the sphere meets the neck radius at neckLen.
   const hc = neckLen + Math.sqrt(R * R - rn * rn);
   const profile: THREE.Vector2[] = [];
@@ -112,13 +112,13 @@ export function buildAneurysm(anatomy: Anatomy, mats: Materials) {
   // Neck: flares slightly at the base where it joins the ICA.
   for (let i = 0; i <= 6; i++) {
     const h = (i / 6) * neckLen;
-    profile.push(new THREE.Vector2(rn * (1 + 0.1 * (1 - h / neckLen) ** 2), h - 0.7));
+    profile.push(new THREE.Vector2(rn * (1 + 0.1 * (1 - h / neckLen) ** 2), h - cfg.neckBaseOverlap));
   }
   // Dome: sphere from the neck junction up to the apex.
   const a0 = Math.asin(-Math.sqrt(R * R - rn * rn) / R);
   for (let i = 1; i <= steps; i++) {
     const a = a0 + (i / steps) * (Math.PI / 2 - a0);
-    profile.push(new THREE.Vector2(Math.max(R * Math.cos(a), 0.0001), hc + R * Math.sin(a) - 0.7));
+    profile.push(new THREE.Vector2(Math.max(R * Math.cos(a), 0.0001), hc + R * Math.sin(a) - cfg.neckBaseOverlap));
   }
   const geom = new THREE.LatheGeometry(profile, 48);
   // Gentle lumpiness: real aneurysms are rarely perfect spheres.
@@ -128,7 +128,7 @@ export function buildAneurysm(anatomy: Anatomy, mats: Materials) {
     p.fromBufferAttribute(pos, i);
     if (p.y > neckLen) {
       const n = noise3(p.x * 0.5 + 3, p.y * 0.5, p.z * 0.5) - 0.5;
-      const radial = new THREE.Vector3(p.x, p.y - (hc - 0.7), p.z).normalize();
+      const radial = new THREE.Vector3(p.x, p.y - (hc - cfg.neckBaseOverlap), p.z).normalize();
       p.addScaledVector(radial, n * R * 0.12);
       pos.setXYZ(i, p.x, p.y, p.z);
     }
@@ -149,7 +149,7 @@ export function buildAneurysm(anatomy: Anatomy, mats: Materials) {
   group.add(sac);
 
   // Bleb: a daughter sac on the dome — thinnest wall, highest rupture risk.
-  const domeCenterLocal = new THREE.Vector3(0, hc - 0.7, 0);
+  const domeCenterLocal = new THREE.Vector3(0, hc - cfg.neckBaseOverlap, 0);
   const blebDirWorld = dir.clone().add(v(cfg.bleb.offset)).normalize();
   const blebDirLocal = blebDirWorld.applyQuaternion(quat.clone().invert());
   const bleb = new THREE.Mesh(new THREE.SphereGeometry(cfg.bleb.diameter / 2, 20, 14), mats.bleb);
@@ -159,6 +159,6 @@ export function buildAneurysm(anatomy: Anatomy, mats: Materials) {
 
   /** World-space landmarks other systems need (clip evaluation, endoscope…). */
   const neckWorld = v(cfg.neckCenter);
-  const domeCenterWorld = neckWorld.clone().addScaledVector(dir, hc - 0.7);
+  const domeCenterWorld = neckWorld.clone().addScaledVector(dir, hc - cfg.neckBaseOverlap);
   return { group, sac, bleb, dir, neckWorld, domeCenterWorld, radius: R, neckRadius: rn };
 }

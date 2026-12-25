@@ -35,13 +35,14 @@ export function createProcedure(junction: Vector3) {
     if (value >= 0.68 && checked.has('task.cut') && checked.has('task.drain')) mark('task.retract');
   });
   bus.on('touched', ({ id, point, tool }) => {
+    const step = active;
     if (tool !== 'dissector' && tool !== 'doppler' && tool !== 'suction') return;
-    if (active === 1 && id === 'M1' && point.distanceTo(junction) > 5) mark('task.traceM1');
-    if (active === 1 && (id === 'ICA' || id === 'M1') && point.distanceTo(junction) <= 5 &&
+    if (step === 1 && id === 'M1' && point.distanceTo(junction) > 5) mark('task.traceM1');
+    if (step === 1 && (id === 'ICA' || id === 'M1') && point.distanceTo(junction) <= 5 &&
       checked.has('task.traceM1')) mark('task.junction');
-    if (active === 2 && id === 'ICA') mark('task.ica');
-    if (active === 2 && id === 'optic') mark('task.optic');
-    if (active === 3 && id === 'PCom') mark('task.pcom');
+    if (step === 2 && id === 'ICA') mark('task.ica');
+    if (step === 2 && id === 'optic') mark('task.optic');
+    if (step === 3 && id === 'PCom') mark('task.pcom');
   });
   bus.on('adhesionReleased', ({ total }) => {
     if (state.adhesionsFreed.size === total) mark('task.bands');

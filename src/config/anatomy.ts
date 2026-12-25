@@ -1,6 +1,10 @@
 /**
  * ANATOMY CONFIG — every size and position in the simulator lives here.
  *
+ * The pterional opening is at the temple. The transsylvian corridor follows
+ * the fissure between the frontal and temporal lobes. The IC-PC aneurysm is
+ * a bulge at the ICA–PCom junction. Closing its neck excludes the sac from flow.
+ *
  * Units: millimetres. 1 scene unit = 1 mm.
  * Orientation (right pterional view, surgeon looking down the microscope):
  *   +x = lateral (towards the right temple)     -x = medial (towards the midline)
@@ -40,6 +44,8 @@ export const anatomy = {
     diameter: 6.6,
     /** Neck width in mm (narrower than the dome = clippable). */
     neckWidth: 3.6,
+    neckLength: 0.9,
+    neckBaseOverlap: 0.7,
     clipPlaneOffset: 1.55,
     bladeDirection: [1, 0, 1] as V3,
     clipLengths: [3, 4.4, 6, 8],

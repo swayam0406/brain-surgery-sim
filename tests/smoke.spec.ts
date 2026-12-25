@@ -1,11 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test('microscope renders and the configured anatomy clears the dome', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await page.goto('/');
   await expect(page.getByRole('note')).toContainText('Educational demonstration only');
   await page.getByRole('button', { name: 'Begin procedure' }).click();
@@ -28,7 +23,8 @@ test('microscope renders and the configured anatomy clears the dome', async ({ p
         let clearance = Infinity;
         for (let i = 0; i < vertices.count; i++) {
           point.fromBufferAttribute(vertices, i);
-          if (id === 'PCom' && i < 9 * 21) continue;
+          // Skip the proximal junction rings where PCom shares the parent wall.
+          if (id === 'PCom' && i < 9 * (mesh.geometry.parameters.radialSegments + 1)) continue;
           clearance = Math.min(clearance, point.distanceTo(aneurysm.domeCenterWorld) - aneurysm.radius);
         }
         return { id, clearance };
@@ -44,7 +40,4 @@ test('microscope renders and the configured anatomy clears the dome', async ({ p
   await expect.poll(() => page.evaluate(() => (window as any).__sim.stage.camera.position.toArray()
     .map((value: number) => Math.round(value * 100)))).toEqual(scene.home.map((value: number) => Math.round(value * 100)));
   await page.screenshot({ path: 'shots/m1-microscope.png', animations: 'disabled' });
-  expect(errors).toEqual([]);
 });
-
-

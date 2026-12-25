@@ -1,5 +1,5 @@
 
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test('vitals trace changes and responds to bleeding, coagulation and occlusion', async ({ page }) => {
   await page.goto('/');
@@ -44,4 +44,3 @@ test('vitals trace changes and responds to bleeding, coagulation and occlusion',
   expect(outcome.mep).toBeLessThan(95);
   await page.screenshot({ path: 'shots/m4-vitals.png', animations: 'disabled' });
 });
-

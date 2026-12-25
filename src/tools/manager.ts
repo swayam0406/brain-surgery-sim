@@ -35,7 +35,7 @@ const MAJOR_ARTERIES = new Set(['ICA', 'M1', 'M2sup', 'M2inf', 'A1', 'PCom', 'AC
 function isTarget(tool: ToolId, h: Hit): boolean {
   if (h.blocked) return false;
   switch (tool) {
-    case 'suction': return true;
+    case 'suction': return h.kind !== 'dura' && h.kind !== 'lobe' && h.kind !== 'spatula';
     case 'scissors': return ['arachnoid', 'aneurysm'].includes(h.kind) || h.id === 'AChA' || h.kind === 'pial';
     case 'bipolar': return ['lobe', 'vessel', 'aneurysm', 'nerve', 'floor', 'dura', 'adhesion', 'pial'].includes(h.kind);
     case 'dissector': return ['adhesion', 'aneurysm', 'vessel', 'nerve', 'floor', 'lobe', 'pial'].includes(h.kind);
@@ -63,6 +63,7 @@ export function createToolManager(opts: {
   clips: Clips;
   inspection: Inspection;
   procedure: Procedure;
+  enabled: () => boolean;
 }) {
   const { stage, anatomy: A, pool, fx, toast, clips, inspection, procedure } = opts;
   const dom = stage.renderer.domElement;
@@ -85,6 +86,7 @@ export function createToolManager(opts: {
   }
 
   let hover: Hit | null = null;
+  let roughContact = false;
   let active = false; // pointer captured by a tool
   let holdTimer = 0;
   let lastTip: THREE.Vector3 | null = null;
@@ -269,12 +271,15 @@ export function createToolManager(opts: {
           const limit = 28; // mm/s: faster than this on the dome is rough
           const rough = speed > limit;
           if (rough) {
-            state.roughEvents++;
+            if (!roughContact) state.roughEvents++;
             const factor = h.id === 'bleb' ? 2 : 1;
             state.ruptureRisk = Math.min(1, state.ruptureRisk + (speed - limit) * 0.0035 * dt * factor);
             warn('fb.roughDome');
           }
+          roughContact = rough;
           bus.emit('domeHandled', { speed, rough });
+        } else {
+          roughContact = false;
         }
         break;
       }
@@ -301,6 +306,7 @@ export function createToolManager(opts: {
 
   function release() {
     active = false;
+    roughContact = false;
     stage.controls.enabled = true;
     audio.loop('suction', false);
     audio.loop('bipolar', false);
@@ -337,6 +343,10 @@ export function createToolManager(opts: {
     if (state.tool === 'clip' && h.kind !== 'lobe' && h.kind !== 'dura') {
       if (procedure.active < 4) {
         warn('clip.early');
+        return false;
+      }
+      if (state.activeRupture && (!state.temporary || state.bloodDepth > 2)) {
+        warn('clip.bleeding');
         return false;
       }
       const result = clips.apply(raycaster.ray);
@@ -392,7 +402,7 @@ export function createToolManager(opts: {
   dom.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.altKey || !opts.enabled()) return;
       audio.unlock();
       setPointer(e);
       if (press()) {

@@ -64,6 +64,11 @@ export function createToast(root: HTMLElement) {
   const box = document.createElement('div');
   box.className = 'toasts';
   root.appendChild(box);
+  onLangChange(() => {
+    for (const item of live.values()) clearTimeout(item.timer);
+    live.clear();
+    box.replaceChildren();
+  });
   const live = new Map<string, { el: HTMLElement; timer: number }>();
   return function toast(text: string, kind: 'info' | 'good' | 'warn' = 'info', ms = 2600) {
     const existing = live.get(text);

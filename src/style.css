@@ -10,7 +10,6 @@
   --muted: #8c9a96;
   --live: #4fe3a6;
   --amber: #f3b54a;
-  --red: #ff5a54;
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
 }
@@ -83,7 +82,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 }
 .start-screen.hidden { opacity: 0; pointer-events: none; }
 .start-card { width: min(560px, 92vw); padding: 28px 30px 22px; background: var(--panel-strong); }
-.start-card .eyebrow { font-size: 11px; color: var(--live); margin-bottom: 10px; }
+.start-card .eyebrow { padding-right: 78px; font-size: 11px; color: var(--live); margin-bottom: 10px; }
 .start-card h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; line-height: 1.25; }
 .start-card .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .disclaimer {
@@ -112,8 +111,6 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .tool svg { width: 24px; height: 24px; }
 .tool:hover { background: rgba(255,255,255,0.06); }
 .tool.active { background: rgba(79,227,166,0.12); border-color: rgba(79,227,166,0.55); color: #c9ffe8; }
-.tool.later { color: var(--muted); }
-.tool.later.active { color: #c9ffe8; }
 .tool .tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tool .tkey { position: absolute; top: 3px; right: 5px; font-size: 9px; color: var(--muted); }
 .tool-help { font-size: 12px; color: var(--muted); padding: 5px 12px; max-width: 720px; text-align: center; }
@@ -164,3 +161,42 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .endoscope canvas { display: block; width: 100% !important; height: auto !important; border-radius: 3px; }
 .endoscope figcaption { color: var(--muted); font-size: 10px; padding: 5px 4px 0; }
 .toasts:has(~ .clip-settings:not([hidden])) { bottom: 158px; }
+
+.start-card { position: relative; }
+.start-lang, .debrief-lang { position: absolute; right: 16px; top: 16px; }
+.topbar { visibility: hidden; }
+.in-procedure .topbar { visibility: visible; }
+.demo-status { pointer-events: none; position: absolute; top: 105px; left: 50%; transform: translateX(-50%); padding: 6px 10px; color: var(--live); font-size: 11px; text-align: center; }
+.demo-cursor { pointer-events: none; position: absolute; inset: 0 auto auto 0; width: 16px; height: 16px; border: 2px solid var(--live); border-radius: 50%; box-shadow: 0 0 8px var(--live); }
+.debrief { position: absolute; inset: 0; display: grid; place-items: center; background: #050a08cd; pointer-events: auto; overflow: auto; padding: 12px; }
+.debrief[hidden] { display: none; }
+.debrief-card { position: relative; width: min(620px, 100%); background: var(--panel-strong); padding: 24px; }
+.debrief-card h1 { margin: 0; font-size: 24px; }
+.debrief-outcome { margin: 4px 0 15px; font-size: 13px; color: var(--live); }
+.debrief-card dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; margin: 0; }
+.debrief-card dl div { padding: 7px 9px; background: #ffffff07; border: 1px solid var(--line); }
+.debrief-card dt { color: var(--muted); font-size: 11px; }
+.debrief-card dd { margin: 3px 0 0; font-size: 15px; }
+.debrief-card h2 { font-size: 13px; margin: 17px 0 4px; }
+.debrief-card ul { margin: 0 0 15px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.run-finished .toasts { display: none; }
+.toolbar-wrap { max-width: 96vw; }
+.toolbar { max-width: 100%; }
+.tool { width: clamp(35px, 7.5vw, 74px); }
+@media (max-width: 760px) {
+  .topbar .title, .topbar .edu, .topbar .sep, .controls-hint { display: none; }
+  .checklist, .vitals { padding: 8px; font-size: 10px; }
+  .checklist { width: 23vw; }
+  .vitals { width: 28vw; }
+  .vitals dl { grid-template-columns: 1fr; gap: 3px; }
+  .vitals dd { font-size: 11px; }
+  .mentor { width: min(65vw, 260px); }
+  .tool { min-width: 0; }
+  .tool svg { width: 17px; height: 17px; }
+  .tool .tname { font-size: 9px; }
+  .tool-help { max-width: 92vw; }
+  .start-card { padding: 22px 15px; }
+  .start-card h1 { font-size: 21px; }
+  .demo-status { width: min(42vw, 210px); }
+  .endoscope { top: 287px; }
+}
