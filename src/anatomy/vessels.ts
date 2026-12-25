@@ -62,7 +62,7 @@ export function buildVessels(anatomy: Anatomy, mats: Materials): { group: THREE.
       [def.path[0], def.radius],
       [def.path[def.path.length - 1], def.radiusEnd ?? def.radius],
     ] as [V3, number][]) {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 0.9, 20, 14), mats.artery);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 0.9, 20, 14), mats.arteryCap);
       cap.position.copy(v(pt));
       cap.userData = { kind: 'vessel', id: def.id };
       cap.castShadow = true;

@@ -95,3 +95,35 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .disclaimer .badge { font-size: 10px; color: var(--amber); border: 1px solid rgba(243,181,74,.6); border-radius: 3px; padding: 2px 5px; margin-top: 1px; }
 .actions { display: flex; gap: 10px; margin-bottom: 16px; }
 .start-card .hint { margin: 0; font-size: 11px; color: var(--muted); }
+
+/* Toolbar */
+.toolbar-wrap {
+  position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s;
+}
+.in-procedure .toolbar-wrap { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toolbar { display: flex; gap: 2px; padding: 4px; }
+.tool {
+  position: relative; width: 74px; padding: 7px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--text); cursor: pointer;
+  font: 500 11px var(--sans); transition: background .12s, border-color .12s;
+}
+.tool svg { width: 24px; height: 24px; }
+.tool:hover { background: rgba(255,255,255,0.06); }
+.tool.active { background: rgba(79,227,166,0.12); border-color: rgba(79,227,166,0.55); color: #c9ffe8; }
+.tool.later { color: var(--muted); }
+.tool.later.active { color: #c9ffe8; }
+.tool .tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tool .tkey { position: absolute; top: 3px; right: 5px; font-size: 9px; color: var(--muted); }
+.tool-help { font-size: 12px; color: var(--muted); padding: 5px 12px; max-width: 720px; text-align: center; }
+
+.controls-hint { left: 12px; bottom: 12px; transform: none; white-space: normal; max-width: 220px; font-size: 10px; line-height: 1.5; }
+
+/* Toasts */
+.toasts { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; pointer-events: none; }
+.toast { font-size: 13px; padding: 7px 14px; background: var(--panel-strong); animation: toast-in .25s ease-out; transition: opacity .3s; }
+.toast.good { border-color: rgba(79,227,166,0.5); color: #c9ffe8; }
+.toast.warn { border-color: rgba(243,181,74,0.6); color: #ffe3b0; }
+.toast.out { opacity: 0; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }

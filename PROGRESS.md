@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 ## Milestones
 - [x] PLAN.md written and committed
 - [x] M1 scene, camera controls, microscope look, basic anatomy
-- [ ] M2 toolbar and tool interactions
+- [x] M2 toolbar and tool interactions
 - [ ] M3 stage system, checklist, mentor panel
 - [ ] M4 vitals and bleeding
 - [ ] M5 clipping, ICG, Doppler, endoscope
@@ -15,14 +15,15 @@ STATUS: IN_PROGRESS
 - [ ] Final checklist (BUILD_PROMPT.md §13) verified
 
 ## What to try by hand (latest milestone)
-_Claude Code fills this in after each milestone._
+Select tools with 1–0. Cut the five membranes, hold suction on the exposed pool, retract a lobe, and dissect the six bands.
 
 ## Decisions
-- Continued in the existing M1 Git repository. Browser tests use installed Chrome with SwiftShader by default.
+- Continued in the existing M1 Git repository. Browser tests use installed Chrome with SwiftShader by default. Reused the supplied M2 source archive and corrected early CSF drainage and membrane blocking during tool drags.
 
 ## Known issues
 _Anything that survived 5 fix attempts: what, where, what was tried._
 
 ## Project numbers (for the resume, measured not guessed)
 _Filled in at the end: tools, stages, automated tests, commits, lines of TypeScript._
+
 

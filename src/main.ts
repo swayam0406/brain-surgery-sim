@@ -4,6 +4,12 @@ import { buildAnatomy } from './anatomy';
 import { createStartScreen } from './ui/startScreen';
 import { createHud } from './ui/hud';
 import { bus } from './core/events';
+import { createPool } from './physics/pool';
+import { createFx } from './tools/fx';
+import { createToolManager } from './tools/manager';
+import { createToolbar, createToast, TOOL_ORDER } from './ui/toolbar';
+import { audio } from './audio/audio';
+import { state } from './core/state';
 
 /**
  * Boot: build the scene, show the start screen, then run two loops:
@@ -29,10 +35,19 @@ const anatomyScene = buildAnatomy();
 stage.scene.add(anatomyScene.root);
 stage.setFocusables([anatomyScene.root]);
 
+const pool = createPool();
+stage.scene.add(pool.mesh);
+const fx = createFx(stage.scene);
+
 createHud(ui);
+const toast = createToast(ui);
+const tools = createToolManager({ stage, anatomy: anatomyScene, pool, fx, toast });
+createToolbar(ui, tools.select);
+
 let running = false;
 createStartScreen(ui, () => {
   running = true;
+  audio.unlock();
   document.body.classList.add('in-procedure');
 });
 
@@ -53,8 +68,11 @@ function simStep(dt: number) {
 
 // ---- Keyboard ----
 window.addEventListener('keydown', (e) => {
+  if (!running || e.repeat) return;
   if (e.key === 'r' || e.key === 'R') stage.resetView();
   if (e.key === 'f' || e.key === 'F') stage.refocus();
+  const tool = TOOL_ORDER.find((x) => x.key === e.key);
+  if (tool) tools.select(tool.id);
 });
 
 // ---- Loop ----
@@ -68,11 +86,14 @@ function frame(now: number) {
     simStep(SIM_DT);
     acc -= SIM_DT;
   }
-  anatomyScene.update(sim.cardiacPhase);
+  anatomyScene.update(sim.cardiacPhase, dt);
+  pool.update(dt, sim.time);
+  if (running) tools.update(dt);
+  fx.update(dt);
   stage.render(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Expose a handle for debugging in the browser console (and headless tests).
-(window as any).__sim = { sim, stage, anatomyScene, get running() { return running; } };
+(window as any).__sim = { sim, state, stage, anatomyScene, pool, tools, get running() { return running; } };

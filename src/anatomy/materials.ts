@@ -212,6 +212,9 @@ export function createMaterials() {
     clearcoatRoughness: 0.16,
   });
   addPulse(artery, 0.07);
+  // Branch-point caps: same look without the tube texture (it stretches on spheres).
+  const arteryCap = new THREE.MeshPhysicalMaterial({ color: 0x9a2a24, roughness: 0.45, clearcoat: 0.9, clearcoatRoughness: 0.16 });
+  addPulse(arteryCap, 0.07);
 
   // Aneurysm wall is thinner and paler than the parent artery.
   const aneurysm = new THREE.MeshPhysicalMaterial({
@@ -270,7 +273,7 @@ export function createMaterials() {
     side: THREE.DoubleSide,
   });
 
-  return { brain, artery, aneurysm, bleb, nerve, arachnoid, floor, dura, metal };
+  return { brain, artery, arteryCap, aneurysm, bleb, nerve, arachnoid, floor, dura, metal };
 }
 
 export type Materials = ReturnType<typeof createMaterials>;

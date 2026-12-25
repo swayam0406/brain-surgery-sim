@@ -43,7 +43,8 @@ test('microscope renders and the configured anatomy clears the dome', async ({ p
   await page.keyboard.press('r');
   await expect.poll(() => page.evaluate(() => (window as any).__sim.stage.camera.position.toArray()
     .map((value: number) => Math.round(value * 100)))).toEqual(scene.home.map((value: number) => Math.round(value * 100)));
-  await page.screenshot({ path: 'shots/m1-microscope.png' });
+  await page.screenshot({ path: 'shots/m1-microscope.png', animations: 'disabled' });
   expect(errors).toEqual([]);
 });
+
 

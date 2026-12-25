@@ -198,8 +198,29 @@ export const anatomy = {
     opacity: 0.6,
   },
 
+  /**
+   * Arachnoid adhesions tethering the aneurysm neck/dome to its neighbours.
+   * The dissector frees them (stage 4). Each strand runs from a point on the
+   * dome (given as a direction from the dome centre, roughly towards the neck)
+   * to an anchor point on a nearby structure.
+   */
+  adhesions: {
+    radius: 0.13,
+    strands: [
+      // Placed on the sides of the neck reachable through the transsylvian corridor.
+      { from: [0.7, 0.2, 0.7] as V3, to: [4.8, -22.0, 2.6] as V3 }, // to lateral carotid cistern
+      { from: [0.8, 0.4, 0.2] as V3, to: [3.5, -14.4, 1.0] as V3 }, // to underside of M1
+      { from: [0.9, 0.1, -0.3] as V3, to: [5.5, -19.0, -5.0] as V3 }, // to medial temporal pia
+      { from: [0.6, 0.5, -0.6] as V3, to: [2.0, -15.7, -4.5] as V3 }, // to AChA sheath
+      { from: [0.5, -0.5, 0.5] as V3, to: [3.0, -25.5, 0.5] as V3 }, // to skull-base arachnoid
+      { from: [-0.3, 0.7, -0.5] as V3, to: [-4.0, -18.0, -5.5] as V3 }, // to PCom sheath
+    ],
+  },
+
   /** Skull base floor seen deep in the field. */
   floorY: -27,
+  csf: { initialDepth: 10, minDepth: 2.5, radius: 60 },
+  camera: { homeOffset: [8, 118, 30] as V3, fov: 32, maxPolarAngle: 0.95 },
 
   /** Where the microscope looks and focuses by default. */
   focus: [-1.5, -16, 0] as V3,

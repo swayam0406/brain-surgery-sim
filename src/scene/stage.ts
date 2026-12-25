@@ -12,6 +12,8 @@ import {
   ToneMappingMode,
   HueSaturationEffect,
   BrightnessContrastEffect,
+  OutlineEffect,
+  BlendFunction,
 } from 'postprocessing';
 import { anatomy } from '../config/anatomy';
 
@@ -44,8 +46,8 @@ export function createStage(container: HTMLElement) {
   scene.environmentIntensity = 0.35;
 
   const focus = new THREE.Vector3(...anatomy.focus);
-  const camera = new THREE.PerspectiveCamera(32, container.clientWidth / container.clientHeight, 1, 1000);
-  const homeOffset = new THREE.Vector3(8, 118, 30);
+  const camera = new THREE.PerspectiveCamera(anatomy.camera.fov, container.clientWidth / container.clientHeight, 1, 1000);
+  const homeOffset = new THREE.Vector3(...anatomy.camera.homeOffset);
   camera.position.copy(focus).add(homeOffset);
 
   // Microscope controls: orbit within a cone above the field, zoom, pan.
@@ -55,7 +57,7 @@ export function createStage(container: HTMLElement) {
   controls.dampingFactor = 0.08;
   controls.minDistance = 28;
   controls.maxDistance = 220;
-  controls.maxPolarAngle = 0.95; // ~55° from vertical; you cannot look under the brain
+  controls.maxPolarAngle = anatomy.camera.maxPolarAngle; // ~55° from vertical; you cannot look under the brain
   controls.rotateSpeed = 0.5;
   controls.zoomSpeed = 0.8;
   controls.panSpeed = 0.6;
@@ -93,7 +95,18 @@ export function createStage(container: HTMLElement) {
   const warm = new HueSaturationEffect({ hue: -0.03, saturation: 0.12 });
   const contrast = new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.08 });
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
+  // Hover highlight: thin outline around the structure a tool would act on.
+  const outline = new OutlineEffect(scene, camera, {
+    blendFunction: BlendFunction.SCREEN,
+    edgeStrength: 2.2,
+    pulseSpeed: 0,
+    visibleEdgeColor: 0x4fe3a6,
+    hiddenEdgeColor: 0x1d5a44,
+    xRay: true,
+    blur: false,
+  });
   composer.addPass(new EffectPass(camera, dof));
+  composer.addPass(new EffectPass(camera, outline));
   composer.addPass(new EffectPass(camera, bloom, warm, contrast, tone, vignette));
 
   // ---- Autofocus: keep the point under screen centre sharp ----
@@ -148,6 +161,7 @@ export function createStage(container: HTMLElement) {
     controls,
     composer,
     dof,
+    outline,
     render,
     resetView,
     refocus,
